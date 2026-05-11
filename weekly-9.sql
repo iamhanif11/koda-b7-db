@@ -1,92 +1,80 @@
-CREATE DATABASE "weekly-9";
-
---BUAT TABLE
+-- 1. Table Users
 CREATE TABLE users (
     id SERIAL PRIMARY KEY,
-    email VARCHAR(100) NOT NULL UNIQUE,
-    fullname VARCHAR(255) NOT NULL,
+    email VARCHAR(255) NOT NULL,
+    fullname VARCHAR(255),
     password VARCHAR(255) NOT NULL,
-    pin VARCHAR(6) NOT NULL,
+    pin CHAR(6),
     picture VARCHAR(255),
-    phone VARCHAR(25) NOT NULL UNIQUE,
-    is_verified BOOLEAN,
-    created_at TIMESTAMP DEFAULT NOW() NOT NULL,
-    updated_at TIMESTAMP
+    phone VARCHAR(20),
+    is_verified BOOLEAN DEFAULT FALSE,
+    created_at TIMESTAMP DEFAULt NOW(),
+    updated_at TIMESTAMP 
 );
 
+-- 2. Table Wallet
 CREATE TABLE wallet (
     id SERIAL PRIMARY KEY,
-    user_id INT,
-    balance INT,
-    created_at TIMESTAMP DEFAULT NOW() NOT NULL,
-    updated_at TIMESTAMP
-)
-
-ALTER TABLE wallet 
-ALTER COLUMN user_id SET NOT NULL;
-
-ALTER TABLE wallet
-ADD CONSTRAINT fk_wallet_user
-FOREIGN KEY (user_id) REFERENCES users(id);
-
-CREATE TABLE payment_method (
-    id SERIAL PRIMARY KEY,
-    name_method VARCHAR(100) NOT NULL
-)
-
-CREATE TABLE transaction (
-    id SERIAL PRIMARY KEY,
-    user_id INT NOT NULL,
-    receiver_id INT NOT NULL,
-    wallet_id INT NOT NULL,
-    payment_method_id INT NOT NULL,
-    order_amount INT NOT NULL,
-    notes VARCHAR(255),
-    transaction_type VARCHAR(100),
-    status VARCHAR(255),
-    service_fee INT DEFAULT 2500,
-    tax_amount INT,
-    sub_total INT,
-    balance_entry INT
+    user_id INTEGER REFERENCES users(id),
+    balance INTEGER DEFAULT 0,
+    created_at TIMESTAMP DEFAULT NOW (),
+    update_at TIMESTAMP 
 );
 
-ALTER TABLE users 
-ALTER COLUMN phone DROP NOT NULL
+-- 3. Table Payment Method
+CREATE TABLE payment_method (
+    id SERIAL PRIMARY KEY,
+    name VARCHAR(100) NOT NULL
+);
 
+-- 4. Table Transactions
+CREATE TABLE transactions (
+    id SERIAL PRIMARY KEY,
+    user_id INTEGER REFERENCES users(id),
+    amount INTEGER NOT NULL,
+    transaction_type VARCHAR(50),
+    status VARCHAR(50),
+    created_at TIMESTAMP DEFAULT NOW()
+);
 
---GENERATE DUMMY DATA
-INSERT INTO users 
-    (email, fullname, password, pin, picture, phone, is_verified)
-VALUES
-    ('budi.santoso@gmail.com',   'Budi Santoso',   'hashed_password_1', '123456', 'https://i.pravatar.cc/150?img=1',  '081234567890', true),
-    ('ani.rahayu@gmail.com',     'Ani Rahayu',     'hashed_password_2', '234567', 'https://i.pravatar.cc/150?img=2',  '081234567891', true),
-    ('deni.firmansyah@gmail.com','Deni Firmansyah', 'hashed_password_3', '345678', 'https://i.pravatar.cc/150?img=3',  '081234567892', false),
-    ('siti.nurhaliza@gmail.com', 'Siti Nurhaliza', 'hashed_password_4', '456789', 'https://i.pravatar.cc/150?img=4',  '081234567893', true),
-    ('rizky.pratama@gmail.com',  'Rizky Pratama',  'hashed_password_5', '567890', 'https://i.pravatar.cc/150?img=5',  '081234567894', false),
-    ('dewi.lestari@gmail.com',   'Dewi Lestari',   'hashed_password_6', '678901', 'https://i.pravatar.cc/150?img=6',  '081234567895', true),
-    ('agus.setiawan@gmail.com',  'Agus Setiawan',  'hashed_password_7', '789012', 'https://i.pravatar.cc/150?img=7',  '081234567896', true),
-    ('maya.indah@gmail.com',     'Maya Indah',     'hashed_password_8', '890123', 'https://i.pravatar.cc/150?img=8',  '081234567897', false),
-    ('hendra.gunawan@gmail.com', 'Hendra Gunawan', 'hashed_password_9', '901234', 'https://i.pravatar.cc/150?img=9',  '081234567898', true),
-    ('rina.marlina@gmail.com',   'Rina Marlina',   'hashed_password_10','012345', 'https://i.pravatar.cc/150?img=10', '081234567899', false);
+-- 5. Table Transfer Detail
+CREATE TABLE transfer_detail (
+    id SERIAL PRIMARY KEY,
+    transaction_id INTEGER REFERENCES transactions(id),
+    receiver_id INTEGER REFERENCES users(id),
+    notes VARCHAR(255),
+    created_at TIMESTAMP DEFAULT NOW()
+);
 
-SELECT * FROM transaction;
+-- 6. Table Topup Detail
+CREATE TABLE topup_detail (
+    id SERIAL PRIMARY KEY,
+    transaction_id INTEGER REFERENCES transactions(id),
+    payment_method_id INTEGER REFERENCES payment_method(id),
+    service_fee INTEGER,
+    tax_amount INTEGER,
+    sub_total INTEGER
+);
 
-INSERT INTO wallet
-    (user_id, balance)
-VALUES
-    (1,  150000),
-    (2,  500000),
-    (3,       0),
-    (4, 2750000),
-    (5,   75000),
-    (6, 1000000),
-    (7,  320000),
-    (8,       0),
-    (9,  890000),
-    (10, 125000);
+--insert data
+INSERT INTO users (email, fullname, password, pin, phone, is_verified) VALUES
+('budi@email.com', 'Budi Santoso', 'pass123', 111111, '081234567890', true),
+('siti@email.com', 'Siti Aminah', 'pass123', 222222, '081234567891', true),
+('andi@email.com', 'Andi Wijaya', 'pass123', 333333, '081234567892', true),
+('dewi@email.com', 'Dewi Lestari', 'pass123', 444444, '081234567893', true),
+('eko@email.com', 'Eko Prasetyo', 'pass123', 555555, '081234567894', true),
+('rina@email.com', 'Rina Melati', 'pass123', 666666, '081234567895', true),
+('fajar@email.com', 'Fajar Nugraha', 'pass123', 777777, '081234567896', true),
+('maya@email.com', 'Maya Indah', 'pass123', 888888, '081234567897', true),
+('guntur@email.com', 'Guntur Pratama', 'pass123', 999999, '081234567898', true),
+('sari@email.com', 'Sari Wangi', 'pass123', 123456, '081234567899', true);
+
+INSERT INTO wallet (user_id, balance) VALUES
+(1, 500000), (2, 750000), (3, 1000000), (4, 250000), (5, 50000),
+(6, 1200000), (7, 300000), (8, 450000), (9, 900000), (10, 150000);
 
 INSERT INTO payment_method
-    (name_method)
+    (name)
 VALUES
     ('Bank Rakyat Indonesia'),
     ('Dana'),
@@ -94,36 +82,31 @@ VALUES
     ('Gopay'),
     ('Ovo');
 
-INSERT INTO transaction
-    (user_id, receiver_id, wallet_id, payment_method_id, order_amount, service_fee, tax_amount, sub_total, balance_entry, transaction_type, status, notes)
-VALUES
-    (1,  NULL, 1, 1, 150000, 2500, 16500, 169000, 150000, 'top_up',   'success', NULL),
-    (2,  NULL, 2, 3, 500000, 2500, 55000, 557500, 500000, 'top_up',   'success', NULL),
-    (4,  NULL, 4, 4, 250000, 2500, 27500, 280000, 250000, 'top_up',   'success', NULL),
-    (6,  NULL, 6, 2, 100000, 2500, 11000, 113500, 100000, 'top_up',   'pending', NULL),
-    (9,  NULL, 9, 5, 200000, 2500, 22000, 224500, 200000, 'top_up',   'success', NULL),
-    (1,  2,    1, NULL, 50000, 0, 0, 50000, 50000, 'send money', 'success', 'Buat bayar utang makan siang'),
-    (2,  4,    2, NULL, 75000, 0, 0, 75000, 75000, 'send money', 'success', 'Patungan kado ulang tahun'),
-    (4,  1,    4, NULL, 30000, 0, 0, 30000, 30000, 'send money', 'failed',  NULL),
-    (1,  NULL, 1, 1, 200000, 0, 22000, 224500, 200000, 'receive money',  'success', NULL),
-    (9,  NULL, 9, 3, 100000, 0, 11000, 113500, 100000, 'receive money',  'success', NULL);
+-- Detail Transfer (Asumsi transaksi ID genap adalah transfer)
+INSERT INTO transfer_detail (transaction_id, receiver_id, notes) VALUES
+(2, 1, 'Bayar nasi goreng'),
+(4, 3, 'Hutang kemarin'),
+(6, 5, 'Kado ultah'),
+(8, 7, 'Patungan'),
+(10, 9, 'Sedekah');
 
-TRUNCATE TABLE transaction;
-SELECT * FROM transaction;
+-- Detail Topup (Asumsi transaksi ID ganjil adalah topup)
+INSERT INTO topup_detail (transaction_id, payment_method_id, service_fee, tax_amount, sub_total) VALUES
+(1, 1, 1000, 0, 51000),
+(3, 3, 500, 0, 20500),
+(5, 5, 0, 0, 10000),
+(7, 10, 0, 0, 45000),
+(9, 2, 2500, 500, 503000);
 
---Query task
-
-SELECT * FROM transaction
--- Login
-SELECT id, email, fullname, password, is_verified
+--login
+SELECT email, password
 FROM users
 WHERE email = 'budi.santoso@gmail.com' AND password = 'hashed_password_1';
 
---Register
-INSERT INTO users (email, password, fullname, pin) VALUES
-('test.regist@gmail.com', 'new_password', 'Test User', '123456');
+-- register
+INSERT INTO users (email, password) VALUES
+('test.regist@gmail.com', 'new_password');
 
-SELECT * FROM transaction
 INSERT INTO wallet (user_id, balance) VALUES
 (13, 0);
 
@@ -136,56 +119,62 @@ SELECT fullname, pin FROM users
 WHERE id=4;
 
 --get transaction history
-SELECT id, user_id, receiver_id, order_amount, transaction_type
-FROM transaction
-WHERE status = 'success';
+SELECT u.fullname, 
+    CASE
+        WHEN t.transaction_type = 'top-up' THEN 'top-up'
+        WHEN td.receiver_id = 1 THEN 'receive'
+        ELSE 'expense'
+    END AS type,
+    t.amount
+FROM transactions t
+JOIN users u ON t.user_id = u.id
+JOIN transfer_detail td ON u.id = td.receiver_id
+WHERE u.id=1;
 
---get user history with option
-SELECT t.user_id,t.receiver_id, t.transaction_type, t.order_amount, w.balance, (w.balance - t.order_amount) AS new_balance
-FROM transaction t
-JOIN wallet w ON w.id = t.wallet_id
-WHERE t.transaction_type = 'send money' AND w.created_at BETWEEN '2026-05-01' AND '2026-05-10';
+--get user history with option income/expense
+SELECT u.fullname, t.amount, t.transaction_type,
+CASE 
+    WHEN transaction_type IN ('transfer out') THEN 'expense'
+    WHEN transaction_type IN ('top-up', 'transfer in') THEN 'income'
+END AS type
+FROM transactions t 
+JOIN users u ON u.id = t.user_id
+WHERE u.id = 1 AND t.created_at BETWEEN '2026-05-01' AND '2026-05-15'
+
 
 --get user account information(balance, income, expense)
-SELECT user_id, balance, (
-    SELECT SUM(order_amount)
-    FROM transaction
-    WHERE wallet_id = w.id AND transaction_type IN('top_up','receive money')
-    AND status = 'success'
-    ) AS income, 
-    (
-    SELECT SUM(order_amount)
-    FROM transaction
-    WHERE wallet_id = w.id AND transaction_type = 'send money'
-    AND status = 'success'
-    ) AS expense
-FROM wallet w;
+SELECT u.fullname,
+    CASE   
+        WHEN t.transaction_type = 'top-up' THEN 'income'
+        WHEN td.receiver_id = 1 THEN 'income'
+        ELSE 'expense'
+    END AS type, t.amount
+FROM transactions t, 
+JOIN users u ON t.user_id = u.id
+JOIN transfer_detail td ON u.id = td.receiver_id
+WHERE u.id
+AND type IN ('top-up', 'transfer in')
 
 -- find receiver with pagination
 
-SELECT t.receiver_id, u.fullname, u.phone, u.picture
+SELECT td.receiver_id, u.fullname, u.phone, u.picture
 FROM users u
-JOIN transaction t ON u.id = t.user_id
+JOIN transfer_detail td ON u.id = td.receiver_id
 WHERE receiver_id is NOT NULL
 LIMIT 10
 OFFSET 0
 
---create transaction/top up
-SELECT * FROM transaction
+--create transaction/top-up
+INSERT INTO transactions(user_id, amount, transaction_type, status) VALUES
+(1, 100000, 'top-up', 'success')
 
-INSERT INTO transaction(user_id, wallet_id, receiver_id, transaction_type, order_amount, status ) VALUES
-(1, (SELECT id FROM wallet WHERE user_id= 1), 2, 'send money', 50000, 'success');
+INSERT INTO topup_detail (transaction_id, payment_method_id, service_fee, tax_amount, sub_total)
+VALUES (11, 1, 1000, 0, 101000);
 
-UPDATE wallet
-SET balance = balance - 50000
-WHERE user_id = 1 AND balance >50000;
-
-INSERT INTO transaction(user_id, wallet_id, receiver_id, transaction_type, order_amount, status ) VALUES
-(2, (SELECT id FROM wallet WHERE user_id= 2), 1, 'receive money', 50000, 'success');
-
-UPDATE wallet
-SET balance = balance + 50000
-WHERE user_id = 2;
+UPDATE wallet 
+SET balance = balance + 100000, 
+    update_at = CURRENT_TIMESTAMP
+WHERE user_id = 1;
 
 --get user profile(photo, fullname, phone, email)
 SELECT * FROM users
@@ -199,10 +188,19 @@ UPDATE users
 SET pin = 123456
 WHERE id = 1;
 
+UPDATE users
+SET updated_at = now()
+WHERE id=1
+
+
 --change password
 UPDATE users 
 SET password = 'ganti_password'
 WHERE id = 1;
+
+UPDATE users
+SET updated_at = now()
+WHERE id=1
 
 --change user profile
 UPDATE users
