@@ -26,6 +26,8 @@ Table transactions{
   amount integer [not null]
   transaction_type varchar 
   status varchar
+  created_at timestamp [default: `now()`]
+  update_at timestamp
 }
 
 Table transfer_detail{
