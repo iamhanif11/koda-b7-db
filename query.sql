@@ -82,7 +82,20 @@ VALUES
     ('Gopay'),
     ('Ovo');
 
--- Detail Transfer (Asumsi transaksi ID genap adalah transfer)
+--transaction
+INSERT INTO transactions (user_id, amount, transaction_type, status) VALUES
+(1, 500000, 'top up', 'completed'),
+(2, 250000, 'top up', 'completed'),
+(1, 100000, 'transfer out', 'completed'),
+(3, 100000, 'transfer in', 'completed'),
+(4, 50000, 'transfer out', 'pending'),
+(2, 150000, 'transfer out', 'failed'),
+(5, 150000, 'transfer in', 'completed'),
+(3, 300000, 'top up', 'completed'),
+(1, 20000, 'transfer out', 'completed'),
+(4, 20000, 'transfer in', 'completed');
+
+-- Detail Transfer 
 INSERT INTO transfer_detail (transaction_id, receiver_id, notes) VALUES
 (2, 1, 'Bayar nasi goreng'),
 (4, 3, 'Hutang kemarin'),
@@ -90,12 +103,12 @@ INSERT INTO transfer_detail (transaction_id, receiver_id, notes) VALUES
 (8, 7, 'Patungan'),
 (10, 9, 'Sedekah');
 
--- Detail Topup (Asumsi transaksi ID ganjil adalah topup)
+-- Detail Topup 
 INSERT INTO topup_detail (transaction_id, payment_method_id, service_fee, tax_amount, sub_total) VALUES
 (1, 1, 1000, 0, 51000),
 (3, 3, 500, 0, 20500),
 (5, 5, 0, 0, 10000),
-(7, 10, 0, 0, 45000),
+(7, 3, 0, 0, 45000),
 (9, 2, 2500, 500, 503000);
 
 --login
