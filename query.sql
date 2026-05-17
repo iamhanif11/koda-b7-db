@@ -7,11 +7,12 @@ CREATE TABLE users (
     pin CHAR(6),
     picture VARCHAR(255),
     phone VARCHAR(20),
-    is_verified BOOLEAN DEFAULT FALSE,
     created_at TIMESTAMP DEFAULt NOW(),
     updated_at TIMESTAMP 
 );
-
+ALTER TABLE users
+DROP COLUMN is_verified;
+SELECT * FROM users
 -- 2. Table Wallet
 CREATE TABLE wallet (
     id SERIAL PRIMARY KEY,
