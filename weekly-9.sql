@@ -24,7 +24,7 @@ CREATE TABLE wallet (
 -- 3. Table Payment Method
 CREATE TABLE payment_method (
     id SERIAL PRIMARY KEY,
-    name VARCHAR(100) NOT NULL
+    name VARCHAR(100)
 );
 
 -- 4. Table Transactions
